@@ -1225,6 +1225,13 @@ function renderTraitMatches() {
   const matchesWrap = document.getElementById('trait-matches');
 
   const activeEntries = Object.entries(state.traitFilters).filter(([, v]) => v !== null);
+
+  // Show no results until at least one property filter is selected.
+  if (activeEntries.length === 0) {
+    matchesWrap.innerHTML = '';
+    return;
+  }
+
   const matched = STEEL_CATALOG.filter(steel =>
     activeEntries.every(([k, v]) => steel.traits[k] === v)
   );
