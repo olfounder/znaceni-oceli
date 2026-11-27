@@ -1074,21 +1074,6 @@ function buildGeneratedCode() {
   return PREVIEW_CODE;
 }
 
-// Funkce pro interaktivní propojení vlastnosti na generátor (vyhledání v druhé záložce)
-function setupTraitLink(traitKey, traitVal) {
-  state.traitFilters = {
-    weldability: null,
-    forgeability: null,
-    corrosion: null,
-    strength: null,
-    machinability: null,
-    [traitKey]: traitVal
-  };
-  switchMode('generator');
-  renderTraitFilters();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
 function renderResultCard(parsed, containerEl) {
   const t = I18N[state.lang];
   const lang = state.lang;
@@ -1152,7 +1137,6 @@ function renderResultCard(parsed, containerEl) {
           <span class="decoder-widget__label">${t.typicalProps}</span>
           <div class="decoder-widget__value">
             ${parsed.typicalProps[lang]} 
-            <span class="decoder-widget__link" onclick="setupTraitLink('weldability', 'good')">[Svařitelnost]</span>
           </div>
         </div>
         <div class="decoder-widget">
@@ -1167,7 +1151,6 @@ function renderResultCard(parsed, containerEl) {
           <span class="decoder-widget__label">${t.typicalUse}</span>
           <div class="decoder-widget__value">
             ${parsed.use[lang]}
-            <span class="decoder-widget__link" onclick="setupTraitLink('strength', 'good')">[Pevnost]</span>
           </div>
         </div>
       </div>
