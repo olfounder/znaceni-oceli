@@ -40,7 +40,7 @@ const state = {
 const I18N = {
   cs: {
     title: 'Evropské značení ocelí',
-    subtitleHtml: 'Open-source (<a href="https://github.com/olfounder/znaceni-oceli-litin" target="_blank" rel="noopener noreferrer">GitHub</a>) • EN 10027-1 • Závazné parametry je nutné vždy ověřit',
+    subtitleHtml: 'Open-source (<a href="https://github.com/olfounder/znaceni-oceli" target="_blank" rel="noopener noreferrer">GitHub</a>) • EN 10027-1 • Závazné parametry je nutné vždy ověřit',
     langSwitch: 'English',
     themeTitle: 'Přepnout světlý / tmavý motiv',
     tabDecoder: 'Značení → Vlastnosti',
@@ -49,11 +49,11 @@ const I18N = {
     inputPlaceholder: 'S235JR',
     presetsLabel: 'Běžně užívané oceli:',
     didYouMeanLabel: 'Měli jste na mysli:',
-    traitFilterHeader: 'Vyberte požadované vlastnosti (bez výběru zobrazuje všechny oceli)',
+    traitFilterHeader: 'Vyberte požadované vlastnosti',
     badBtn: 'Špatná',
     goodBtn: 'Dobrá',
-    noTraitMatch: 'Pro tuto kombinace kritérií neexistuje v přehledu žádná vhodná ocel. Zkuste některý požadavek uvolnit.',
-    showInDecoder: 'Ukázat ve vlastnostech',
+    noTraitMatch: 'Pro tuto kombinaci nebyla nalezena žádná vhodná ocel.',
+    showInDecoder: 'Ukázat další vlastnosti',
     groupLabel: 'Skupina oceli',
     groups: {
       app: 'Ocel dle použití (S, P, L, E, B, H, D, T, M)',
@@ -62,7 +62,7 @@ const I18N = {
       highalloy: 'Vysokolegovaná ocel (X, ≥ 5 % přísad)'
     },
     outputCaption: 'Sestavené EN značení',
-    copy: 'Kopírovat',
+    copy: 'Zkopírovat',
     copied: 'Zkopírováno do schránky',
     footer: 'Norma EN 10027-1 (označování ocelí)',
     githubLink: 'Zobrazit zdrojový kód na GitHubu',
@@ -75,16 +75,16 @@ const I18N = {
     composition: 'Chemické složení',
     treatment: 'Stav dodání / tepelné zpracování',
     typicalUse: 'Typické použití',
-    invalidTitle: 'Neznámý nebo přeházený zápis EN značení',
+    invalidTitle: 'Neexistující nebo přeházený zápis EN značení',
     invalidDesc: 'Zkontrolujte správné pořadí znaků dle EN 10027-1 (např. nejprve skupina S, poté mez kluzu 235, rázová práce JR, doplňkový znak H a nakonec stav dodání +N).',
     lblCat: 'Účel použití oceli',
     lblYield: 'Minimální mez kluzu (MPa)',
     lblTough: 'Teplota rázové zkoušky (vrubová houževnatost)',
     thermoNone: 'Bez zaručené rázové zkoušky',
-    lblExtra: 'Doplňkové symboly pro tuto skupinu',
-    extraPlaceholder: 'Vyberte doplňkové symboly...',
-    lblCond: 'Stav dodání (přípona na konci)',
-    lblCarbon: 'Obsah uhlíku C (%)',
+    lblExtra: 'Doplňkové vlastnosti pro tuto skupinu',
+    extraPlaceholder: 'Vyberte doplňkové vlastnosti...',
+    lblCond: 'Stav dodání',
+    lblCarbon: 'Obsah uhlíku (%)',
     lblCSuffix: 'Doplňkový symbol uhlíkové oceli',
     lblEl1: '1. legující prvek',
     lblPct1: 'Obsah 1. prvku (%)',
@@ -93,7 +93,7 @@ const I18N = {
   },
   en: {
     title: 'European Steel Designation',
-    subtitleHtml: 'Open-source (<a href="https://github.com/olfounder/znaceni-oceli-litin" target="_blank" rel="noopener noreferrer">GitHub</a>) • EN 10027-1 • Závazné parametry je nutné vždy ověřit',
+    subtitleHtml: 'Open-source (<a href="https://github.com/olfounder/znaceni-oceli" target="_blank" rel="noopener noreferrer">GitHub</a>) • EN 10027-1 • Binding specifications must always be verified',
     langSwitch: 'Čeština',
     themeTitle: 'Toggle light / dark theme',
     tabDecoder: 'Designation → Properties',
@@ -198,63 +198,206 @@ const BASIC_TRAITS = [
 
 // Katalog ocelí pro filtrování podle vlastností
 const STEEL_CATALOG = [
+  // --- Oceli podle použití (S, P, L, E, B, H, D, T, M) ---
   {
     code: 'S235JR',
-    nameCs: 'Běžná konstrukční ocel (S235JR)',
-    nameEn: 'Standard structural steel (S235JR)',
-    descCs: 'Nízkouhlíková ocel; výborně se svařuje a tváří, ale má nižší pevnost a rezaví.',
-    descEn: 'Low-carbon steel; welds and forms easily, lower strength, rusts without coating.',
+    nameCs: 'Konstrukční ocel (S)',
+    nameEn: 'Structural steel (S)',
+    descCs: 'Běžná stavební a konstrukční ocel s dobrou svařitelností.',
+    descEn: 'Standard structural steel with good weldability.',
     traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'bad', machinability: 'good' }
   },
   {
-    code: 'S355J2+N',
-    nameCs: 'Pevnější konstrukční ocel do mrazu (S355J2+N)',
-    nameEn: 'Higher-strength structural steel (S355J2+N)',
-    descCs: 'Vyšší mez kluzu (355 MPa), zaručená houževnatost při -20 °C a dobrá svařitelnost.',
-    descEn: 'Higher yield strength (355 MPa), guaranteed toughness at -20 °C, good weldability.',
+    code: 'P265GH',
+    nameCs: 'Ocel pro tlakové nádoby (P)',
+    nameEn: 'Steel for pressure equipment (P)',
+    descCs: 'Optimalizovaná pro použití za zvýšených teplot v tlakových nádobách a kotlích.',
+    descEn: 'Optimized for elevated temperature service in pressure vessels and boilers.',
     traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
   },
   {
-    code: 'C45E',
-    nameCs: 'Uhlíková ocel k zušlechťování (C45E)',
-    nameEn: 'Unalloyed medium-carbon steel (C45E)',
-    descCs: 'Výborná kujnost za tepla a dobrá pevnost po kalení, ale špatně se svařuje.',
-    descEn: 'Excellent hot forgeability and good hardened strength, but poor weldability.',
-    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+    code: 'L245MB',
+    nameCs: 'Ocel na potrubí / line pipe (L)',
+    nameEn: 'Steel for line pipe (L)',
+    descCs: 'Speciální ocel pro potrubní rozvody ropy, plynu a kapalin s vysokou spolehlivostí.',
+    descEn: 'Specialized steel for oil, gas, and fluid pipelines with high reliability.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
   },
   {
-    code: '42CrMo4',
-    nameCs: 'Zušlechtěná chrom-molybdenová ocel (42CrMo4)',
-    nameEn: 'Quenched & tempered Cr-Mo steel (42CrMo4)',
-    descCs: 'Vysoká pevnost, houževnatost a dobrá kujnost; svařování je obtížné (nutný předehřev).',
-    descEn: 'High strength, toughness, and good forgeability; difficult to weld (preheat required).',
+    code: 'E295',
+    nameCs: 'Strojní konstrukční ocel (E)',
+    nameEn: 'Machine construction steel (E)',
+    descCs: 'Ocel určená pro všeobecné použití ve strojírenství s vyšší pevností.',
+    descEn: 'Steel intended for general mechanical engineering use with higher strength.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+  {
+    code: 'B500B',
+    nameCs: 'Betonářská ocel (B)',
+    nameEn: 'Reinforcing steel for concrete (B)',
+    descCs: 'Žebírkovaná ocel pro vyztužování betonových konstrukcí, zajišťuje výbornou soudržnost.',
+    descEn: 'Ribbed steel for reinforcing concrete structures, ensuring excellent bonding.',
+    traits: { weldability: 'good', forgeability: 'bad', corrosion: 'bad', strength: 'good', machinability: 'bad' }
+  },
+  {
+    code: 'H420LA',
+    nameCs: 'Ocel s vysokou mezí kluzu pro tváření za studena (H)',
+    nameEn: 'High yield strength steel for cold forming (H)',
+    descCs: 'Plechová ocel s vysokou pevností vhodná pro ohýbání a náročné lisování v automotive.',
+    descEn: 'High-strength sheet steel suitable for bending and demanding stamping in automotive.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+  {
+    code: 'DC01',
+    nameCs: 'Nízkouhlíková ocel pro ploché výrobky k tváření za studena (D)',
+    nameEn: 'Flat product for cold forming (D)',
+    descCs: 'Měkká a vysoce tvárná ocel na hluboké tažení plechů a lisované kryty.',
+    descEn: 'Soft and highly ductile steel for deep drawing of sheets and stamped housings.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'bad', machinability: 'good' }
+  },
+  {
+    code: '22MnB5',
+    nameCs: 'Ocel pro kalení za tepla / výkovky (B / H)',
+    nameEn: 'Boron steel for press hardening (B)',
+    descCs: 'Borová ocel určená pro lisování za tepla, po ochlazení dosahuje extrémní pevnosti.',
+    descEn: 'Boron steel for press hardening, achieving extreme strength after rapid cooling.',
     traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'bad' }
   },
   {
+    code: 'M270-50A',
+    nameCs: 'Elektrotechnická ocel – magnetická (M)',
+    nameEn: 'Electrical steel (M)',
+    descCs: 'Křemíková ocel s definovanými magnetickými vlastnostmi pro rotory a statory motorů.',
+    descEn: 'Silicon steel with defined magnetic properties for motor rotors and stators.',
+    traits: { weldability: 'bad', forgeability: 'bad', corrosion: 'bad', strength: 'bad', machinability: 'bad' }
+  },
+
+  // --- Nelegovaná uhlíková ocel (C) ---
+  {
+    code: 'C10E',
+    nameCs: 'Nízkouhlíková ocel (C)',
+    nameEn: 'Unalloyed low-carbon steel (C)',
+    descCs: 'Velmi měkká nelegovaná ocel vhodná k povrchovému kalení (cementaci) a ohýbání.',
+    descEn: 'Very soft unalloyed steel suitable for case hardening and bending.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'bad', machinability: 'good' }
+  },
+  {
+    code: 'C35E',
+    nameCs: 'Středně uhlíková ocel k zušlechťování (C)',
+    nameEn: 'Unalloyed medium-carbon steel (C)',
+    descCs: 'Poskytuje dobrý kompromis mezi pevností a houževnatostí po tepelném zpracování.',
+    descEn: 'Provides a good balance between strength and toughness after heat treatment.',
+    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+  {
+    code: 'C45E',
+    nameCs: 'Uhlíková ocel k zušlechťování (C)',
+    nameEn: 'Unalloyed medium-carbon steel (C)',
+    descCs: 'Nejrozšířenější uhlíková ocel pro hřídele, čepy a namáhané strojní součásti.',
+    descEn: 'Most widely used carbon steel for shafts, pins, and stressed machine components.',
+    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+  {
+    code: 'C60E',
+    nameCs: 'Vysokouhlíková ocel (C)',
+    nameEn: 'Unalloyed high-carbon steel (C)',
+    descCs: 'Vysoká tvrdost a elasticita po kalení, používá se na pružiny a jednoduché nástroje.',
+    descEn: 'High hardness and elasticity after hardening, used for springs and simple tools.',
+    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+
+  // --- Nízkolegovaná ocel (< 5 % přísad) ---
+  {
+    code: '16MnCr5',
+    nameCs: 'Nízkolegovaná cementační ocel',
+    nameEn: 'Low-alloy case hardening steel',
+    descCs: 'Obsahuje mangan a chrom; ideální pro vysoce namáhaná ozubená kola a pastorky.',
+    descEn: 'Contains manganese and chromium; ideal for heavily stressed gears and pinions.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+  {
+    code: '18CrNiMo7-6',
+    nameCs: 'Nízkolegovaná cementační ocel pro velká zatížení',
+    nameEn: 'Low-alloy heavy-duty case hardening steel',
+    descCs: 'Hluboká prokalitelnost, skvělá pro velké převodovky a větrné elektrárny.',
+    descEn: 'Deep hardenability, great for large gearboxes and wind turbines.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+  {
+    code: '42CrMo4',
+    nameCs: 'Nízkolegovaná zušlechtěná ocel (Cr-Mo)',
+    nameEn: 'Low-alloy quenched and tempered steel (Cr-Mo)',
+    descCs: 'Obsahuje chrom a molybden, poskytuje vynikající pevnost a únavovou odolnost.',
+    descEn: 'Contains chromium and molybdenum, providing excellent strength and fatigue resistance.',
+    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'bad' }
+  },
+  {
+    code: '34CrNiMo6',
+    nameCs: 'Nízkolegovaná vysoce pevná ocel (Cr-Ni-Mo)',
+    nameEn: 'Low-alloy high-tensile steel (Cr-Ni-Mo)',
+    descCs: 'Vysoká prokalitelnost a houževnatost v celém průřezu pro nejnamáhanější hřídele.',
+    descEn: 'High hardenability and toughness throughout the cross-section for heavily stressed shafts.',
+    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'bad' }
+  },
+  {
+    code: '50CrV4',
+    nameCs: 'Nízkolegovaná pružinová ocel',
+    nameEn: 'Low-alloy spring steel',
+    descCs: 'Chrom-vanadiová ocel s vysokou mezí kluzu pro vysoce namáhané vinuté i listové pružiny.',
+    descEn: 'Chromium-vanadium steel with high yield strength for heavily stressed coil and leaf springs.',
+    traits: { weldability: 'bad', forgeability: 'good', corrosion: 'bad', strength: 'good', machinability: 'good' }
+  },
+
+  // --- Vysokolegovaná ocel (X, ≥ 5 % přísad) ---
+  {
     code: 'X5CrNi18-10',
-    nameCs: 'Korozivzdorná austenitická ocel – nerez 304 (X5CrNi18-10)',
-    nameEn: 'Austenitic stainless steel 304 (X5CrNi18-10)',
-    descCs: 'Výborná odolnost proti korozi, dobrá svařitelnost i tvářitelnost, ale hůře se obrábí (lepí se).',
-    descEn: 'Excellent corrosion resistance, good weldability and formability, harder to machine.',
+    nameCs: 'Vysoce legovaná austenitická nerezová ocel (AISI 304)',
+    nameEn: 'High-alloy austenitic stainless steel (AISI 304)',
+    descCs: 'Obsahuje kolem 18 % chromu a 10 % niklu; špičková odolnost proti korozi.',
+    descEn: 'Contains approx. 18% chromium and 10% nickel; top-tier corrosion resistance.',
     traits: { weldability: 'good', forgeability: 'good', corrosion: 'good', strength: 'bad', machinability: 'bad' }
   },
   {
     code: 'X2CrNiMo17-12-2',
-    nameCs: 'Kyselinovzdorná nerezová ocel 316L (X2CrNiMo17-12-2)',
-    nameEn: 'Acid-resistant stainless steel 316L (X2CrNiMo17-12-2)',
-    descCs: 'Odolná vůči chloridům a kyselinám, špičková korozní odolnost, dobrá svařitelnost.',
-    descEn: 'Resistant to chlorides and acids, superior corrosion resistance, good weldability.',
+    nameCs: 'Vysoce legovaná kyselinovzdorná ocel (AISI 316L)',
+    nameEn: 'High-alloy acid-resistant stainless steel (AISI 316L)',
+    descCs: 'Obohacená o molybden, vynikající odolnost v agresivním a chloridovém prostředí.',
+    descEn: 'Enriched with molybdenum, excellent resistance in aggressive and chloride environments.',
     traits: { weldability: 'good', forgeability: 'good', corrosion: 'good', strength: 'good', machinability: 'bad' }
   },
   {
-    code: 'S355J2W',
-    nameCs: 'Patinační ocel odolná povětrnosti – Corten (S355J2W)',
-    nameEn: 'Weather-resistant structural steel – Corten (S355J2W)',
-    descCs: 'Vytváří ochrannou patinu proti atmosférické korozi, dobře svařitelná a pevná.',
-    descEn: 'Forms protective rust patina against atmospheric corrosion, weldable and strong.',
+    code: 'X6CrNiTi18-10',
+    nameCs: 'Vysoce legovaná titanem stabilizovaná nerezová ocel (AISI 321)',
+    nameEn: 'High-alloy titanium-stabilized stainless steel (AISI 321)',
+    descCs: 'Stabilizovaná titanem proti mezikrystalové korozi při svařování a vysokých teplotách.',
+    descEn: 'Stabilized with titanium against intergranular corrosion during welding and high temps.',
+    traits: { weldability: 'good', forgeability: 'good', corrosion: 'good', strength: 'good', machinability: 'bad' }
+  },
+  {
+    code: 'X210Cr12',
+    nameCs: 'Vysoce legovaná ledburitická nástrojová ocel',
+    nameEn: 'High-alloy ledeburitic tool steel',
+    descCs: 'Obsahuje cca 12 % chromu, extrémní odolnost vůči abrazivnímu opotřebení a střižné nástroje.',
+    descEn: 'Contains approx. 12% chromium, extreme resistance to abrasive wear for cutting tools.',
+    traits: { weldability: 'bad', forgeability: 'bad', corrosion: 'bad', strength: 'good', machinability: 'bad' }
+  },
+  {
+    code: 'X153CrMoV12',
+    nameCs: 'Vysoce legovaná nástrojová ocel pro práci za studena',
+    nameEn: 'High-alloy cold-work tool steel',
+    descCs: 'Vysoký obsah chromu, molybdenu a vanadu pro řezné a lisovací nástroje s dlouhou životností.',
+    descEn: 'High content of chromium, molybdenum, and vanadium for long-lasting cutting and forming tools.',
+    traits: { weldability: 'bad', forgeability: 'bad', corrosion: 'bad', strength: 'good', machinability: 'bad' }
+  },
+  {
+    code: 'X10CrAlSi7',
+    nameCs: 'Vysoce legovaná žáruvzdorná ocel',
+    nameEn: 'High-alloy heat-resistant steel',
+    descCs: 'Legovaná hliníkem a křemíkem, odolává oxidaci a tvorbě okují při vysokých teplotách.',
+    descEn: 'Alloyed with aluminum and silicon, resists oxidation and scaling at high temperatures.',
     traits: { weldability: 'good', forgeability: 'good', corrosion: 'good', strength: 'good', machinability: 'good' }
   }
-];
+]
 
 const APP_CATEGORIES = {
   S: {
@@ -527,7 +670,7 @@ function renderVerticalThermometerSVG(tempC) {
   if (clamped > 0 && clamped <= 20) mercuryColor = '#ff9800'; // oranžová
   else if (clamped > 20) mercuryColor = '#e53935'; // červená
 
-  const ticks = [-50, -30, -10, 0, 10, 20, 30];
+  const ticks = [-30, -20, -10, 0, 10, 20, 30];
   const ticksSvg = ticks.map(deg => {
     const ratioT = (deg - minT) / (maxT - minT);
     const ty = Math.round(scaleStart - ratioT * (scaleStart - scaleEnd));
