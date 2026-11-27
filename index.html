@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EN Značení ocelí (EN 10027-1) – Značení a vlastnosti</title>
+  <meta name="description" content="Open-source převodník a vyhledávač evropského značení ocelí podle normy EN 10027-1. Zjistěte vlastnosti z označení oceli (S235JR, 42CrMo4, X5CrNi18-10) nebo vyberte požadované vlastnosti a získejte správné značení." />
+  <meta name="keywords" content="značení ocelí, EN 10027-1, převodní tabulka ocelí, S235JR, S355J2, 42CrMo4, X5CrNi18-10, C45E, oceli vlastnosti, mez kluzu, vrubová houževnatost" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Olfounder" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="EN Značení ocelí (EN 10027-1) – Značení a vlastnosti" />
+  <meta property="og:description" content="Interaktivní nástroj pro čtení a sestavování evropského značení ocelí podle EN 10027-1." />
+  <meta property="og:url" content="https://github.com/olfounder/znaceni-oceli-litin" />
+  <link rel="canonical" href="https://github.com/olfounder/znaceni-oceli-litin" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Evropské značení ocelí (EN 10027-1)",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "All",
+    "inLanguage": ["cs", "en"],
+    "description": "Open-source webová aplikace pro čtení a sestavování evropského značení ocelí podle normy EN 10027-1.",
+    "author": {
+      "@type": "Person",
+      "name": "Olfounder",
+      "url": "https://olfounder.link"
+    },
+    "isAccessibleForFree": true
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar (Material You / Material 3) -->
+    <header class="top-app-bar">
+      <div class="top-app-bar__title-group">
+        <span class="material-symbols-outlined top-app-bar__icon">precision_manufacturing</span>
+        <div>
+          <h1 id="app-title" class="top-app-bar__title">Evropské značení ocelí</h1>
+          <p id="app-subtitle" class="top-app-bar__subtitle">
+            Open-source (<a href="https://github.com/olfounder/znaceni-oceli-litin" target="_blank" rel="noopener noreferrer">GitHub</a>) • EN 10027-1 • Závazné parametry je nutné vždy ověřit
+          </p>
+        </div>
+      </div>
+      <div class="top-app-bar__actions">
+        <button id="theme-toggle" class="m3-icon-button m3-icon-button--outlined" type="button" aria-label="Přepnout světlý a tmavý režim" title="Přepnout motiv">
+          <span id="theme-icon" class="material-symbols-outlined">light_mode</span>
+        </button>
+        <button id="lang-toggle" class="m3-outlined-button" type="button" aria-label="Přepnout jazyk">
+          <span class="material-symbols-outlined">translate</span>
+          <span id="lang-label">English</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs (Material 3 Primary Tabs) -->
+    <nav class="m3-tabs" role="tablist">
+      <button id="tab-decoder" class="m3-tab m3-tab--active" role="tab" aria-selected="true" data-mode="decoder">
+        <span class="material-symbols-outlined">manage_search</span>
+        <span id="tab-decoder-text">Značení → Vlastnosti</span>
+      </button>
+      <button id="tab-generator" class="m3-tab" role="tab" aria-selected="false" data-mode="generator">
+        <span class="material-symbols-outlined">tune</span>
+        <span id="tab-generator-text">Vlastnosti → Značení</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- MODE 1: ZNAČENÍ -> VLASTNOSTI -->
+      <section id="view-decoder" class="view-section">
+        <div class="m3-card m3-card--elevated">
+          <div class="m3-field">
+            <label for="code-input" id="code-input-label" class="m3-field__label">
+              Zadejte označení
+            </label>
+            <div id="code-input-box" class="m3-input-box">
+              <input id="code-input" type="text" class="m3-input m3-input--mono" value="" placeholder="S235JR" autocomplete="off" spellcheck="false" />
+              <button id="clear-input" class="m3-icon-button" type="button" title="Vymazat">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="chips-section">
+            <span id="presets-label" class="chips-section__label">Běžně užívané oceli:</span>
+            <div id="preset-chips" class="m3-chip-group"></div>
+          </div>
+        </div>
+
+        <!-- Výsledek pro zadané značení -->
+        <div id="decoder-result" class="result-container"></div>
+      </section>
+
+      <!-- MODE 2: VLASTNOSTI -> ZNAČENÍ -->
+      <section id="view-generator" class="view-section hidden">
+        <!-- Filtr základních vlastností (Špatná / Dobrá) -->
+        <div class="m3-card m3-card--elevated">
+          <div id="trait-filter-header" class="section-caption">Vyberte požadované vlastnosti (bez výběru zobrazuje vše)</div>
+          <div id="trait-filter-list" class="trait-filter-list"></div>
+          <div id="trait-matches" class="trait-matches"></div>
+        </div>
+
+        <!-- Sestavení značení podle parametrů -->
+        <div class="m3-card m3-card--elevated">
+          <div class="form-grid">
+            <div class="m3-field">
+              <label for="gen-group" id="gen-group-label" class="m3-field__label">Skupina oceli</label>
+              <div class="m3-input-box">
+                <select id="gen-group" class="m3-input">
+                  <option value="app">Ocel dle použití (S, P, L, E, B, H, D, T, M)</option>
+                  <option value="carbon">Nelegovaná uhlíková ocel (C)</option>
+                  <option value="lowalloy">Nízkolegovaná ocel (&lt; 5 % přísad)</option>
+                  <option value="highalloy">Vysokolegovaná ocel (X, ≥ 5 % přísad)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="gen-dynamic-controls" class="form-grid form-grid--spaced"></div>
+        </div>
+
+        <!-- Banner s výsledným značením -->
+        <div class="m3-card m3-card--filled result-banner">
+          <div>
+            <span id="gen-output-caption" class="result-banner__caption">Sestavené EN značení</span>
+            <div id="gen-code-display" class="result-banner__code">S235JR</div>
+          </div>
+          <button id="copy-code-btn" class="m3-filled-button" type="button">
+            <span class="material-symbols-outlined">content_copy</span>
+            <span id="copy-btn-text">Kopírovat</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div id="footer-text" class="app-footer__norm">Norma EN 10027-1 (označování ocelí)</div>
+
+      <div id="footer-disclaimer" class="app-footer__disclaimer">
+        Vyloučení odpovědnosti: Veškeré informace, převody a sestavená označení uvedená v této aplikaci mají pouze informativní charakter a nenahrazují oficiální technické normy ani materiálové atesty. Provozovatel nenese žádnou právní ani hmotnou odpovědnost za případnou neúplnost, nepřesnost či škody vzniklé v důsledku použití těchto údajů v projekční, výrobní nebo obchodní praxi; závazné parametry je nutné vždy ověřit v příslušné platné normě EN.
+      </div>
+
+      <div class="eu-ai-badge" aria-label="AI-generated content">
+        <span class="material-symbols-outlined eu-ai-badge__icon">smart_toy</span>
+        <span class="eu-ai-badge__text">AI-GENERATED</span>
+      </div>
+
+      <div class="app-footer__links">
+        <a id="footer-github-link" href="https://github.com/olfounder/znaceni-oceli-litin" target="_blank" rel="noopener noreferrer">Zobrazit zdrojový kód na GitHubu</a>
+        <span aria-hidden="true">•</span>
+        <a href="https://buymeacoffee.com/olfounder" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+      </div>
+
+      <div class="app-footer__credit">
+        Vytvořil a oživil Olfounder
+      </div>
+    </footer>
+  </div>
+
+  <!-- M3 Snackbar -->
+  <div id="snackbar" class="m3-snackbar" role="status" aria-live="polite">Zkopírováno do schránky</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
